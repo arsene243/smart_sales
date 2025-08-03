@@ -1,0 +1,115 @@
+{% extends "base.html" %} {% block title %}Détail de la vente - Smart Sales{%
+endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row">
+    <div class="col-md-8 mx-auto">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0">
+            <i class="fas fa-file-invoice me-2"></i>Détail de la vente
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="row mb-4">
+            <div class="col-md-6">
+              <h6 class="text-muted">Informations de la vente</h6>
+              <p>
+                <strong>N° Facture :</strong>
+                <code>{{ sale.numero_facture }}</code>
+              </p>
+              <p>
+                <strong>Date :</strong> {{ sale.date_achat.strftime('%d/%m/%Y
+                %H:%M') }}
+              </p>
+              <p>
+                <strong>Statut :</strong>
+                <span
+                  class="badge bg-{{ 'success' if sale.statut == 'complete' else 'warning' }}"
+                >
+                  {{ sale.statut }}
+                </span>
+              </p>
+            </div>
+            <div class="col-md-6">
+              <h6 class="text-muted">Parties prenantes</h6>
+              <p>
+                <strong>Acheteur :</strong> {{ sale.acheteur.nom_complet or
+                sale.acheteur.username }}
+              </p>
+              <p><strong>Email :</strong> {{ sale.acheteur.email }}</p>
+              <p>
+                <strong>Vendeur :</strong> {{ sale.vendeur.nom_complet or
+                sale.vendeur.username }}
+              </p>
+            </div>
+          </div>
+
+          <hr />
+
+          <h5 class="mb-3">Détails des produits</h5>
+          <div class="table-responsive">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Catégorie</th>
+                  <th>Produit</th>
+                  <th>Quantité</th>
+                  <th>Prix Unit.</th>
+                  <th>Total</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for item in sale.details_produits %}
+                <tr>
+                  <td>{{ item.categorie }}</td>
+                  <td>{{ item.produit }}</td>
+                  <td>{{ item.quantite }}</td>
+                  <td>{{ "%.0f"|format(item.prix_unitaire) }} FCFA</td>
+                  <td>{{ "%.0f"|format(item.prix_total) }} FCFA</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+              <tfoot>
+                <tr>
+                  <th colspan="4" class="text-end">Total HT :</th>
+                  <th>{{ "%.0f"|format(sale.montant_total / 1.18) }} FCFA</th>
+                </tr>
+                <tr>
+                  <th colspan="4" class="text-end">TVA (18%) :</th>
+                  <th>
+                    {{ "%.0f"|format(sale.montant_total - sale.montant_total /
+                    1.18) }} FCFA
+                  </th>
+                </tr>
+                <tr class="table-active">
+                  <th colspan="4" class="text-end">Total TTC :</th>
+                  <th class="text-success">
+                    {{ "%.0f"|format(sale.montant_total) }} FCFA
+                  </th>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="d-flex justify-content-between mt-4">
+            <a
+              href="{{ url_for('seller.sales_history') }}"
+              class="btn btn-secondary"
+            >
+              <i class="fas fa-arrow-left me-2"></i>Retour
+            </a>
+            {% if sale.chemin_facture %}
+            <a
+              href="{{ url_for('buyer.download_invoice', invoice_number=sale.numero_facture) }}"
+              class="btn btn-success"
+            >
+              <i class="fas fa-file-pdf me-2"></i>Télécharger la facture
+            </a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "base.html" %} {% block title %}Tableau de bord - Smart Sales{%
+endblock %} {% block extra_css %}
+<style>
+  #dash-container {
+    width: 100%;
+    height: calc(100vh - 60px); /* Hauteur moins la navbar */
+    border: none;
+  }
+  .dashboard-wrapper {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+  }
+</style>
+{% endblock %} {% block content %}
+<div class="dashboard-wrapper">
+  <iframe id="dash-container" src="/dash/" frameborder="0"></iframe>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  // Ajuster la hauteur de l'iframe au chargement
+  window.addEventListener("load", function () {
+    const navbar = document.querySelector("nav");
+    const iframe = document.getElementById("dash-container");
+    if (navbar && iframe) {
+      const navHeight = navbar.offsetHeight;
+      iframe.style.height = `calc(100vh - ${navHeight}px)`;
+    }
+  });
+
+  // Réajuster en cas de redimensionnement
+  window.addEventListener("resize", function () {
+    const navbar = document.querySelector("nav");
+    const iframe = document.getElementById("dash-container");
+    if (navbar && iframe) {
+      const navHeight = navbar.offsetHeight;
+      iframe.style.height = `calc(100vh - ${navHeight}px)`;
+    }
+  });
+</script>
+{% endblock %}

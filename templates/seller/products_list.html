@@ -1,0 +1,118 @@
+{% extends "base.html" %} {% block title %}Gestion des Produits - Smart Sales{%
+endblock %} {% block content %}
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="h3"><i class="fas fa-boxes me-2"></i>Gestion des Produits</h1>
+    </div>
+    <div class="col-auto">
+      <a href="{{ url_for('seller.add_product') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Ajouter un produit
+      </a>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="row mb-4">
+    <div class="col-md-3">
+      <div class="card text-white bg-primary">
+        <div class="card-body">
+          <h5 class="card-title">Total Produits</h5>
+          <h2>{{ stats.total_products }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-danger">
+        <div class="card-body">
+          <h5 class="card-title">Ruptures de Stock</h5>
+          <h2>{{ stats.out_of_stock }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-warning">
+        <div class="card-body">
+          <h5 class="card-title">Stock Faible</h5>
+          <h2>{{ stats.low_stock }}</h2>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3">
+      <div class="card text-white bg-success">
+        <div class="card-body">
+          <h5 class="card-title">Valeur Totale</h5>
+          <h2>{{ "%.0f"|format(stats.total_value) }} FCFA</h2>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Liste des produits -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover" id="products-table">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Catégorie</th>
+              <th>Prix Unit.</th>
+              <th>Stock</th>
+              <th>Statut</th>
+              <th>Valeur</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for product in products %}
+            <tr>
+              <td>{{ product.nom }}</td>
+              <td>{{ product.categorie }}</td>
+              <td>{{ "%.0f"|format(product.prix_unitaire) }} FCFA</td>
+              <td>{{ product.quantite_stock }} {{ product.unite_mesure }}</td>
+              <td>
+                <span class="badge bg-{{ product.get_stock_color() }}">
+                  {{ product.get_stock_status() }}
+                </span>
+              </td>
+              <td>{{ "%.0f"|format(product.calculate_value()) }} FCFA</td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <a
+                    href="{{ url_for('seller.edit_product', id=product.id) }}"
+                    class="btn btn-outline-primary"
+                    title="Modifier"
+                  >
+                    <i class="fas fa-edit"></i>
+                  </a>
+                  <a
+                    href="{{ url_for('seller.delete_product', id=product.id) }}"
+                    class="btn btn-outline-danger"
+                    title="Supprimer"
+                    onclick="return confirm('Êtes-vous sûr de vouloir supprimer ce produit ?')"
+                  >
+                    <i class="fas fa-trash"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted">
+                Aucun produit enregistré
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  // Initialiser le tableau avec recherche
+  SmartSales.initDataTable("products-table");
+</script>
+{% endblock %}

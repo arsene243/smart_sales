@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Connexion - Smart Sales{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-center">Choisir votre type de compte</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <a href="{{ url_for('auth.login_buyer') }}" class="btn btn-primary btn-lg w-100">
+                                <i class="fas fa-shopping-cart"></i><br>
+                                Je suis Acheteur
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <a href="{{ url_for('auth.login_seller') }}" class="btn btn-success btn-lg w-100">
+                                <i class="fas fa-store"></i><br>
+                                Je suis Vendeur
+                            </a>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <p>Pas encore de compte ?</p>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-outline-secondary">S'inscrire</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

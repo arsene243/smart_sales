@@ -1,0 +1,194 @@
+{% extends "base.html" %} {% block title %}Historique des Ventes - Smart Sales{%
+endblock %} {% block content %}
+<div class="container-fluid py-4">
+  <div class="row mb-4">
+    <div class="col">
+      <h1 class="h3">
+        <i class="fas fa-receipt me-2"></i>Historique des Ventes
+      </h1>
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-danger me-2" onclick="clearHistory()">
+        <i class="fas fa-trash me-2"></i>Supprimer l'historique
+      </button>
+      <button
+        class="btn btn-success"
+        onclick="SmartSales.exportTableToCSV('sales-table', 'ventes.csv')"
+      >
+        <i class="fas fa-download me-2"></i>Exporter CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- Statistiques -->
+  <div class="row mb-4">
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="text-muted">Total des ventes</h6>
+          <h3>{{ stats.total_ventes }}</h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="text-muted">Montant total</h6>
+          <h3 class="text-success">
+            {{ "%.0f"|format(stats.montant_total) }} FCFA
+          </h3>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <div class="card">
+        <div class="card-body">
+          <h6 class="text-muted">Ventes récentes (7j)</h6>
+          <h3 class="text-primary">{{ stats.ventes_jour }}</h3>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tableau des ventes -->
+  <div class="card">
+    <div class="card-body">
+      <div class="table-responsive">
+        <table class="table table-hover" id="sales-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>N° Facture</th>
+              <th>Acheteur</th>
+              <th>Nb Produits</th>
+              <th>Montant</th>
+              <th>Statut</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for sale in sales %}
+            <tr>
+              <td>{{ sale.date_achat.strftime('%d/%m/%Y %H:%M') }}</td>
+              <td>
+                <code>{{ sale.numero_facture }}</code>
+              </td>
+              <td>{{ sale.acheteur.username }}</td>
+              <td>{{ sale.details_produits|length }}</td>
+              <td class="fw-bold">
+                {{ "%.0f"|format(sale.montant_total) }} FCFA
+              </td>
+              <td>
+                <span
+                  class="badge bg-{{ 'success' if sale.statut == 'complete' else 'warning' }}"
+                >
+                  {{ sale.statut }}
+                </span>
+              </td>
+              <td>
+                <div class="btn-group btn-group-sm">
+                  <a
+                    href="{{ url_for('seller.sale_detail', sale_id=sale.id) }}"
+                    class="btn btn-outline-primary"
+                    title="Détails"
+                  >
+                    <i class="fas fa-eye"></i>
+                  </a>
+                  {% if sale.chemin_facture %}
+                  <a
+                    href="{{ url_for('buyer.download_invoice', invoice_number=sale.numero_facture) }}"
+                    class="btn btn-outline-success"
+                    title="Télécharger facture"
+                  >
+                    <i class="fas fa-file-pdf"></i>
+                  </a>
+                  {% endif %}
+                </div>
+              </td>
+            </tr>
+            {% else %}
+            <tr>
+              <td colspan="7" class="text-center text-muted">
+                Aucune vente enregistrée
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {% if pagination %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if pagination.has_prev %}
+      <li class="page-item">
+        <a
+          class="page-link"
+          href="{{ url_for('seller.sales_list', page=pagination.prev_num) }}"
+        >
+          Précédent
+        </a>
+      </li>
+      {% endif %} {% for page_num in pagination.iter_pages(left_edge=1,
+      right_edge=1, left_current=1, right_current=2) %} {% if page_num %}
+      <li
+        class="page-item {{ 'active' if page_num == pagination.page else '' }}"
+      >
+        <a
+          class="page-link"
+          href="{{ url_for('seller.sales_list', page=page_num) }}"
+        >
+          {{ page_num }}
+        </a>
+      </li>
+      {% else %}
+      <li class="page-item disabled">
+        <span class="page-link">...</span>
+      </li>
+      {% endif %} {% endfor %} {% if pagination.has_next %}
+      <li class="page-item">
+        <a
+          class="page-link"
+          href="{{ url_for('seller.sales_list', page=pagination.next_num) }}"
+        >
+          Suivant
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  function clearHistory() {
+    if (
+      confirm(
+        "Êtes-vous sûr de vouloir supprimer tout l'historique des ventes ? Cette action est irréversible."
+      )
+    ) {
+      fetch("/seller/api/clear-history", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      })
+        .then((response) => response.json())
+        .then((data) => {
+          if (data.success) {
+            SmartSales.showToast(data.message, "success");
+            setTimeout(() => window.location.reload(), 1500);
+          } else {
+            SmartSales.showToast(data.message, "danger");
+          }
+        })
+        .catch((error) => {
+          SmartSales.showToast("Erreur lors de la suppression", "danger");
+        });
+    }
+  }
+</script>
+{% endblock %}

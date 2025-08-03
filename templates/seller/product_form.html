@@ -1,0 +1,93 @@
+{% extends "base.html" %} {% block title %}{{ title }} - Smart Sales{% endblock
+%} {% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-8">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0"><i class="fas fa-box me-2"></i>{{ title }}</h4>
+        </div>
+        <div class="card-body">
+          <form method="POST" action="" class="needs-validation" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                {{ form.nom.label(class="form-label") }} {{
+                form.nom(class="form-control") }} {% if form.nom.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.nom.errors[0] }}
+                </div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-6 mb-3">
+                {{ form.categorie.label(class="form-label") }} {{
+                form.categorie(class="form-select") }} {% if
+                form.categorie.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.categorie.errors[0] }}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4 mb-3">
+                {{ form.prix_unitaire.label(class="form-label") }}
+                <div class="input-group">
+                  {{ form.prix_unitaire(class="form-control") }}
+                  <span class="input-group-text"> FCFA</span>
+                </div>
+                {% if form.prix_unitaire.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.prix_unitaire.errors[0] }}
+                </div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-4 mb-3">
+                {{ form.quantite_stock.label(class="form-label") }} {{
+                form.quantite_stock(class="form-control") }} {% if
+                form.quantite_stock.errors %}
+                <div class="invalid-feedback d-block">
+                  {{ form.quantite_stock.errors[0] }}
+                </div>
+                {% endif %}
+              </div>
+
+              <div class="col-md-4 mb-3">
+                {{ form.unite_mesure.label(class="form-label") }} {{
+                form.unite_mesure(class="form-select") }}
+              </div>
+            </div>
+
+            <div class="mb-3">
+              {{ form.seuil_alerte.label(class="form-label") }} {{
+              form.seuil_alerte(class="form-control") }}
+              <small class="text-muted"
+                >Niveau de stock pour déclencher une alerte</small
+              >
+            </div>
+
+            <div class="mb-3">
+              {{ form.description.label(class="form-label") }} {{
+              form.description(class="form-control", rows=3) }}
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <a
+                href="{{ url_for('seller.products_list') }}"
+                class="btn btn-secondary"
+              >
+                <i class="fas fa-arrow-left me-2"></i>Retour
+              </a>
+              {{ form.submit(class="btn btn-primary") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

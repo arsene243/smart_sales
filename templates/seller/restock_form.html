@@ -1,0 +1,64 @@
+{% extends "base.html" %} {% block title %}Réapprovisionner {{ product.nom }} -
+Smart Sales{% endblock %} {% block content %}
+<div class="container py-4">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card shadow">
+        <div class="card-header bg-success text-white">
+          <h4 class="mb-0">
+            <i class="fas fa-truck me-2"></i>Réapprovisionnement
+          </h4>
+        </div>
+        <div class="card-body">
+          <div class="alert alert-info">
+            <h5>{{ product.nom }}</h5>
+            <p class="mb-1">Catégorie : {{ product.categorie }}</p>
+            <p class="mb-1">
+              Stock actuel :
+              <strong
+                >{{ product.quantite_stock }} {{ product.unite_mesure }}</strong
+              >
+            </p>
+            <p class="mb-0">
+              Statut :
+              <span class="badge bg-{{ product.get_stock_color() }}"
+                >{{ product.get_stock_status() }}</span
+              >
+            </p>
+          </div>
+
+          <form method="POST" action="">
+            {{ form.hidden_tag() }}
+
+            <div class="mb-3">
+              {{ form.quantite.label(class="form-label") }} {{
+              form.quantite(class="form-control form-control-lg",
+              autofocus=True) }} {% if form.quantite.errors %}
+              <div class="invalid-feedback d-block">
+                {{ form.quantite.errors[0] }}
+              </div>
+              {% endif %}
+            </div>
+
+            <div class="mb-3">
+              {{ form.raison.label(class="form-label") }} {{
+              form.raison(class="form-control", placeholder="Ex:
+              Réapprovisionnement mensuel") }}
+            </div>
+
+            <div class="d-flex justify-content-between">
+              <a
+                href="{{ url_for('seller.products_list') }}"
+                class="btn btn-secondary"
+              >
+                <i class="fas fa-arrow-left me-2"></i>Retour
+              </a>
+              {{ form.submit(class="btn btn-success btn-lg") }}
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
